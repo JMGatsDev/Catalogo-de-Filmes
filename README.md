@@ -23,7 +23,7 @@ Os dados vêm da API do [The Movie Database (TMDB)](https://www.themoviedb.org/)
 |---|---|
 | Estado, rotas e injeção de dependência | `get` (GetX) |
 | Backend as a service | `firebase_auth`, `google_sign_in`, `cloud_firestore`, `firebase_remote_config` |
-| Interface | `flutter_rating_stars`, `transparent_image`, `flutter_signin_button`, `intl` |
+| Interface | `flutter_rating_stars`, `transparent_image`, `intl` |
 
 ## 🧱 Arquitetura
 Organização em camadas com **GetX** (módulos + bindings):

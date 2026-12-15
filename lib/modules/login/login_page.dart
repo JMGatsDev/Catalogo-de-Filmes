@@ -1,7 +1,5 @@
 import 'package:app_filmes/modules/login/login_controller.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_signin_button/button_list.dart';
-import 'package:flutter_signin_button/button_view.dart';
 import 'package:get/get.dart';
 
 class LoginPage extends GetView<LoginController> {
@@ -35,12 +33,13 @@ class LoginPage extends GetView<LoginController> {
                 SizedBox(
                   width: Get.width * 0.9,
                   height: Get.height * 0.06,
-                  child: SignInButton(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(100),
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: Colors.black54,
                     ),
-                    text: "Entrar Com Google",
-                    Buttons.Google,
+                    icon: Image.asset('assets/images/google.png', height: 36),
+                    label: const Text('Entrar Com Google'),
                     onPressed: () => controller.login(),
                   ),
                 ),
