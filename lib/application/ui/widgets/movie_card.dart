@@ -16,7 +16,7 @@ class MovieCard extends StatelessWidget {
     final releaseDate = DateTime.tryParse(movie.releaseDate);
     return InkWell(
       onTap: () {
-        Get.toNamed('/movie/detail', arguments: movie.id);
+        Get.toNamed('/movie/detail', arguments: movie);
       },
       child: Container(
         padding: const EdgeInsets.all(8),

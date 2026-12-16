@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:app_filmes/application/models/cast_model.dart';
 import 'package:app_filmes/application/models/genre_model.dart';
+import 'package:app_filmes/application/models/watch_provider_model.dart';
 
 class MovieDetailModel {
   final String title;
@@ -13,6 +14,10 @@ class MovieDetailModel {
   final List<String> productionCompanies;
   final String originalLanguage;
   final List<CastModel> cast;
+  final String? trailerUrl;
+
+  /// Onde assistir no Brasil sem alugar nem comprar.
+  final List<WatchProviderModel> watchProviders;
   MovieDetailModel({
     required this.title,
     required this.stars,
@@ -23,6 +28,8 @@ class MovieDetailModel {
     required this.productionCompanies,
     required this.originalLanguage,
     required this.cast,
+    required this.trailerUrl,
+    required this.watchProviders,
   });
 
   Map<String, dynamic> toMap() {
@@ -36,6 +43,8 @@ class MovieDetailModel {
       'production_companies': productionCompanies,
       'original_language': originalLanguage,
       'cast': cast.map((x) => x.toMap()).toList(),
+      'trailer_url': trailerUrl,
+      'watch_providers': watchProviders.map((x) => x.toMap()).toList(),
     };
   }
 
@@ -61,7 +70,30 @@ class MovieDetailModel {
       originalLanguage: map['original_language'] ?? '',
       cast: List<CastModel>.from(
           map['credits']['cast']?.map((x) => CastModel.fromMap(x)) ?? const []),
+      trailerUrl: _trailerUrl(map['videos']?['results'] ?? const []),
+      watchProviders:
+          _watchProviders(map['watch/providers']?['results']?['BR'] ?? const {}),
     );
+  }
+
+  /// Prefere o trailer em português.
+  static String? _trailerUrl(List<dynamic> videos) {
+    final trailers = List<dynamic>.from(videos)
+        .where((v) => v['site'] == 'YouTube' && v['type'] == 'Trailer')
+        .toList();
+    if (trailers.isEmpty) return null;
+    final trailer = trailers.firstWhere((v) => v['iso_639_1'] == 'pt',
+        orElse: () => trailers.first);
+    return 'https://www.youtube.com/watch?v=${trailer['key']}';
+  }
+
+  static List<WatchProviderModel> _watchProviders(Map<String, dynamic> country) {
+    final ids = <int>{};
+    return [
+      for (final type in const ['flatrate', 'free', 'ads'])
+        for (final p in country[type] ?? const [])
+          if (ids.add(p['provider_id'])) WatchProviderModel.fromMap(p),
+    ];
   }
 
   String toJson() => json.encode(toMap());
