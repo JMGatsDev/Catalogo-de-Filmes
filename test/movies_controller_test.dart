@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:app_filmes/application/auth/auth_service.dart';
 import 'package:app_filmes/application/models/genre_model.dart';
 import 'package:app_filmes/application/models/movie_model.dart';
 import 'package:app_filmes/application/ui/widgets/movie_card.dart';
 import 'package:app_filmes/modules/movies/movies_controller.dart';
+import 'package:app_filmes/modules/movies/widgets/movies_grup.dart';
 import 'package:app_filmes/services/genres/genres_services.dart';
 import 'package:app_filmes/services/movies/movies_service.dart';
 import 'package:flutter/material.dart';
@@ -122,6 +125,25 @@ void main() {
     controller.search('');
     await tester.pump(const Duration(milliseconds: 600));
     expect(controller.searchResults.value, isNull);
+  });
+
+  testWidgets('mostra o carregamento antes de dizer que não há filmes',
+      (tester) async {
+    await start(tester);
+    final response = Completer<List<MovieModel>>();
+    final movies = PagedMovies((_) => response.future);
+    await tester.pumpWidget(GetMaterialApp(
+        home: Scaffold(body: MoviesGrup(title: 'Filmes', movies: movies))));
+    final loading = controller.loadMore(movies);
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('Nenhum filme encontrado'), findsNothing);
+
+    response.complete([]);
+    await loading;
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('Nenhum filme encontrado'), findsOneWidget);
   });
 
   testWidgets('mostra filme sem pôster e sem data', (tester) async {
