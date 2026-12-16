@@ -1,7 +1,6 @@
 import 'package:app_filmes/application/models/genre_model.dart';
 import 'package:app_filmes/application/rest_client/rest_client.dart';
 import 'package:app_filmes/repository/genres/genres_repository.dart';
-import 'package:firebase_remote_config/firebase_remote_config.dart';
 
 class GeresRepositoryImpl implements GenresRepository {
   final RestClient _restClient;
@@ -12,7 +11,7 @@ class GeresRepositoryImpl implements GenresRepository {
   Future<List<GenreModel>> getGeneres() async {
     final result = await _restClient.get<List<GenreModel>>(
       '/genre/movie/list',
-      query: {'api_key': FirebaseRemoteConfig.instance.getString('api_token'), 'language' : 'pt-br'},
+      query: {'api_key': await _restClient.apiToken(), 'language' : 'pt-br'},
       decoder: (data) {
         final resultData = data['genres'];
         if (resultData != null) {

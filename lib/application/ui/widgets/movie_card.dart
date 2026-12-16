@@ -13,6 +13,7 @@ class MovieCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final releaseDate = DateTime.tryParse(movie.releaseDate);
     return InkWell(
       onTap: () {
         Get.toNamed('/movie/detail', arguments: movie.id);
@@ -37,6 +38,12 @@ class MovieCard extends StatelessWidget {
                         width: Get.width * 0.37,
                         height: Get.height * 0.21,
                         fit: BoxFit.cover,
+                        imageErrorBuilder: (_, __, ___) => SizedBox(
+                              width: Get.width * 0.37,
+                              height: Get.height * 0.21,
+                              child: const Icon(Icons.movie_outlined,
+                                  color: Colors.grey),
+                            ),
                         image: 'https://image.tmdb.org/t/p/w200${movie.posterPath}'),
                   ),
                 ),
@@ -50,7 +57,7 @@ class MovieCard extends StatelessWidget {
                   maxLines: 2,
                 ),
                 Text(
-                  dateFormat.format(DateTime.parse(movie.releaseDate)),
+                  releaseDate == null ? '' : dateFormat.format(releaseDate),
                   style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w300,

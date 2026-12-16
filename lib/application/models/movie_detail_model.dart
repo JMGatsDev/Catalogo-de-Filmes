@@ -8,7 +8,7 @@ class MovieDetailModel {
   final double stars;
   final List<GenreModel> genres;
   final List<String> urlImages;
-  final DateTime releaseDate;
+  final DateTime? releaseDate;
   final String overview;
   final List<String> productionCompanies;
   final String originalLanguage;
@@ -31,7 +31,7 @@ class MovieDetailModel {
       'vote_average': stars,
       'genres': genres.map((x) => x.toMap()).toList(),
       'urlImages': urlImages,
-      'release_date': releaseDate.millisecondsSinceEpoch,
+      'release_date': releaseDate?.millisecondsSinceEpoch,
       'overview': overview,
       'production_companies': productionCompanies,
       'original_language': originalLanguage,
@@ -52,7 +52,7 @@ class MovieDetailModel {
       genres: List<GenreModel>.from(
           map['genres']?.map((x) => GenreModel.fromMap(x)) ?? const []),
       urlImages: urlImages,
-      releaseDate: DateTime.parse(map['release_date']),
+      releaseDate: DateTime.tryParse(map['release_date'] ?? ''),
       overview: map['overview'] ?? '',
       productionCompanies:
           List<dynamic>.from(map['production_companies'] ?? const [])

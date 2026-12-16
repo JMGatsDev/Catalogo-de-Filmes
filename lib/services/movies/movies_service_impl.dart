@@ -11,11 +11,16 @@ class MoviesServiceImpl implements MoviesService {
       : _moviesRepository = moviesRepository;
 
   @override
-  Future<List<MovieModel>> getPopularMovies() =>
-      _moviesRepository.getPopularMovies();
+  Future<List<MovieModel>> getPopularMovies(int page, {int? genreId}) =>
+      _moviesRepository.getPopularMovies(page, genreId: genreId);
 
   @override
-  Future<List<MovieModel>> getTopRated() => _moviesRepository.getTopRated();
+  Future<List<MovieModel>> getTopRated(int page, {int? genreId}) =>
+      _moviesRepository.getTopRated(page, genreId: genreId);
+
+  @override
+  Future<List<MovieModel>> searchMovies(String title, int page) =>
+      _moviesRepository.searchMovies(title, page);
 
   @override
   Future<MovieDetailModel?> getDetail(int id) =>

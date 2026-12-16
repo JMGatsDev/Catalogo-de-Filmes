@@ -13,7 +13,7 @@ class MovieDetailContentProductionComponies extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 5),
       child: RichText(
         text: TextSpan(
-            text: 'Companhia(S) produtora(s)',
+            text: 'Companhia(s) produtora(s): ',
             style: const TextStyle(
               fontWeight: FontWeight.bold,
               color: Color(0xFF222222),

@@ -1,4 +1,3 @@
-import 'package:app_filmes/application/models/movie_model.dart';
 import 'package:app_filmes/application/ui/widgets/movie_card.dart';
 import 'package:app_filmes/modules/movies/movies_controller.dart';
 import 'package:flutter/material.dart';
@@ -6,7 +5,7 @@ import 'package:get/get.dart';
 
 class MoviesGrup extends GetView<MoviesController> {
   const MoviesGrup({super.key, required this.title, required this.movies});
-  final List<MovieModel> movies;
+  final PagedMovies movies;
   final String title;
 
   @override
@@ -26,13 +25,17 @@ class MoviesGrup extends GetView<MoviesController> {
           SizedBox(
             height: Get.height * 0.315,
             child: Obx(() {
-              if (movies.isNotEmpty) {
+              final visible = movies.visible;
+              if (visible.isNotEmpty) {
                 return ListView.builder(
                     scrollDirection: Axis.horizontal,
                     shrinkWrap: true,
-                    itemCount: movies.length,
+                    itemCount: visible.length,
                     itemBuilder: (context, index) {
-                      var movie = movies[index];
+                      if (index == visible.length - 1) {
+                        controller.loadMore(movies);
+                      }
+                      var movie = visible[index];
                       return MovieCard(
                           movie: movie,
                           favoriteCallBack: () =>
@@ -41,7 +44,7 @@ class MoviesGrup extends GetView<MoviesController> {
               } else {
                 return Container(
                   alignment: Alignment.center,
-                  child: Text('Nenhum Filmes encontrado'),
+                  child: Text('Nenhum filme encontrado'),
                 );
               }
             }),
