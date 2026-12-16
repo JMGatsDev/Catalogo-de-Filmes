@@ -71,8 +71,9 @@ class MoviesRepositoryImpl implements MoviesRepository {
         'api_key': await _restClient.apiToken(),
         'language': 'pt-br',
         'page': '1',
-        'append_to_response': 'images,credits',
-        'include_image_language': 'en,pt-br'
+        'append_to_response': 'images,credits,videos,watch/providers',
+        'include_image_language': 'en,pt-br',
+        'include_video_language': 'pt,en'
       },
       decoder: (data) {
         return MovieDetailModel.fromMap(data);

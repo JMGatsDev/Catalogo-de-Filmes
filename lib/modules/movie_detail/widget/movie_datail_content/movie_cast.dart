@@ -1,6 +1,5 @@
 import 'package:app_filmes/application/models/cast_model.dart';
 import 'package:app_filmes/application/ui/theme_extensions.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class MovieCast extends StatelessWidget {
@@ -24,6 +23,12 @@ class MovieCast extends StatelessWidget {
               width: width * 0.2,
               height: height * 0.15,
               fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => Container(
+                width: width * 0.2,
+                height: height * 0.15,
+                color: Colors.grey[200],
+                child: const Icon(Icons.person, size: 40, color: Colors.grey),
+              ),
             ),
           ),
           Text(

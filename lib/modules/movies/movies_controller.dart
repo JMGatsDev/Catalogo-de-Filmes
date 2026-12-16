@@ -188,16 +188,18 @@ class MoviesController extends GetxController with MessagesMixin {
     if (user != null) {
       var newMovie = movieModel.copyWith(favorite: !movieModel.favorite);
       await _moviesService.addOrRemoveFavorite(user.uid, newMovie);
-      newMovie.favorite
-          ? _favoriteIds.add(newMovie.id)
-          : _favoriteIds.remove(newMovie.id);
-      for (final movies in _lists) {
-        movies.all = movies.all
-            .map((m) =>
-                m.id == newMovie.id ? m.copyWith(favorite: newMovie.favorite) : m)
-            .toList();
-        _applyGenre(movies);
-      }
+      updateFavorite(newMovie);
+    }
+  }
+
+  /// Reflete nas listas um favorito já salvo.
+  void updateFavorite(MovieModel movie) {
+    movie.favorite ? _favoriteIds.add(movie.id) : _favoriteIds.remove(movie.id);
+    for (final movies in _lists) {
+      movies.all = movies.all
+          .map((m) => m.id == movie.id ? m.copyWith(favorite: movie.favorite) : m)
+          .toList();
+      _applyGenre(movies);
     }
   }
 
