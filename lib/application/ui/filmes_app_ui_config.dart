@@ -4,7 +4,7 @@ class FilmesAllUiConfig {
 //Não Permite que a class seja instaciada
   FilmesAllUiConfig._();
 
-  static String get title => 'Filmes App';
+  static String get title => 'Catálogo de Filmes';
 
   static ThemeData get theme => ThemeData(
         scaffoldBackgroundColor: Colors.white,
