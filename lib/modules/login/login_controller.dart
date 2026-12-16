@@ -31,8 +31,10 @@ class LoginController extends GetxController with LoaderMixin, MessagesMixin {
     } catch (e,s){
       print(s);
       loading(false);
-      MessageModel.error(
-          title: 'Login Error', message: 'Error ao realizar o Login');
+      message(
+        MessageModel.error(
+            title: 'Login Error', message: 'Error ao realizar o Login'),
+      );
     }
   }
 }
