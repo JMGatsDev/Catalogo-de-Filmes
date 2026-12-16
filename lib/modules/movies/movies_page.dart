@@ -1,4 +1,5 @@
 import 'package:app_filmes/modules/movies/movies_controller.dart';
+import 'package:app_filmes/modules/movies/widgets/movies_credits.dart';
 import 'package:app_filmes/modules/movies/widgets/movies_filters.dart';
 import 'package:app_filmes/modules/movies/widgets/movies_grup.dart';
 import 'package:app_filmes/modules/movies/widgets/movies_header.dart';
@@ -54,6 +55,7 @@ class MoviesPage extends GetView<MoviesController> {
               ],
             );
           }),
+          const MoviesCredits(),
         ],
       ),
     );
