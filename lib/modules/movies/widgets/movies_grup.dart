@@ -41,6 +41,8 @@ class MoviesGrup extends GetView<MoviesController> {
                           favoriteCallBack: () =>
                               controller.favoriteMovie(movie));
                     });
+              } else if (movies.page == 0) {
+                return const Center(child: CircularProgressIndicator());
               } else {
                 return Container(
                   alignment: Alignment.center,

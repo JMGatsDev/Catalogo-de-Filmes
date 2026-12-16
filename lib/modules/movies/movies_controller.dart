@@ -131,8 +131,10 @@ class MoviesController extends GetxController with MessagesMixin {
         PagedMovies((page) => _moviesService.searchMovies(title, page),
             filterByGenre: true);
     await loadMore(results);
-    // Ignora a resposta se o texto mudou enquanto ela chegava.
-    if (title == _searchText.value) searchResults.value = results;
+    // Ignora a busca se ela falhou ou se o texto mudou enquanto ela chegava.
+    if (results.page > 0 && title == _searchText.value) {
+      searchResults.value = results;
+    }
   }
 
   void _applyGenre(PagedMovies movies) {
