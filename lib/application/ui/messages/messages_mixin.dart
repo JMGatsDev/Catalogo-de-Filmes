@@ -42,7 +42,7 @@ extension MessageTypeExtension on MessageType {
       case MessageType.error:
         return Colors.red[600] ?? Colors.red;
       case MessageType.info:
-        return Colors.blue[200] ?? Colors.blue;
+        return Colors.green[400] ?? Colors.green;
     }
   }
 }
