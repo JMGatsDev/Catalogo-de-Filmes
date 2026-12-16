@@ -16,11 +16,44 @@ class MoviesPage extends GetView<MoviesController> {
         children: [
            MoviesHeader(),
            MoviesFilters(),
-          MoviesGrup(title: 'Mais Populares', movies: controller.popularMovies),
-          MoviesGrup(
-            title: 'Top Filmes',
-            movies: controller.topRatedMovies,
-          ),
+          Obx(() {
+            final results = controller.searchResults.value;
+            if (results != null) {
+              return MoviesGrup(
+                key: ObjectKey(results),
+                title: 'Resultados da busca',
+                movies: results,
+              );
+            }
+            if (controller.loadFailed.value) {
+              return Padding(
+                padding: const EdgeInsets.all(40),
+                child: Column(
+                  children: [
+                    const Text('Não foi possível carregar os filmes'),
+                    TextButton(
+                      onPressed: controller.loadMovies,
+                      child: const Text('Tentar de novo'),
+                    ),
+                  ],
+                ),
+              );
+            }
+            final popular = controller.popularMovies.value;
+            final topRated = controller.topRatedMovies.value;
+            return Column(
+              children: [
+                MoviesGrup(
+                    key: ObjectKey(popular),
+                    title: 'Mais Populares',
+                    movies: popular),
+                MoviesGrup(
+                    key: ObjectKey(topRated),
+                    title: 'Top Filmes',
+                    movies: topRated),
+              ],
+            );
+          }),
         ],
       ),
     );

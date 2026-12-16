@@ -36,7 +36,7 @@ class MoviesHeader extends GetView<MoviesController> {
                   prefixIcon: const Icon(Icons.search),
                   contentPadding: EdgeInsets.zero,
                   floatingLabelBehavior: FloatingLabelBehavior.never),
-              onChanged: (value) => controller.filterByName(value),
+              onChanged: (value) => controller.search(value),
             ),
           ),
         ],

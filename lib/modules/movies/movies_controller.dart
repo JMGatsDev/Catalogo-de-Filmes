@@ -6,6 +6,23 @@ import 'package:app_filmes/services/genres/genres_services.dart';
 import 'package:app_filmes/services/movies/movies_service.dart';
 import 'package:get/get.dart';
 
+/// Lista do TMDB carregada página por página.
+class PagedMovies {
+  final Future<List<MovieModel>> Function(int page) fetch;
+
+  /// A busca do TMDB não aceita gênero, então o filtro é feito aqui.
+  final bool filterByGenre;
+
+  /// Filmes exibidos, já com o filtro de gênero.
+  final visible = <MovieModel>[].obs;
+  var all = <MovieModel>[];
+  var page = 0;
+  var loading = false;
+  var finished = false;
+
+  PagedMovies(this.fetch, {this.filterByGenre = false});
+}
+
 class MoviesController extends GetxController with MessagesMixin {
   final _message = Rxn<MessageModel>();
   final MoviesService _moviesService;
@@ -13,11 +30,21 @@ class MoviesController extends GetxController with MessagesMixin {
   final AuthService _authService;
 
   final genres = <GenreModel>[].obs;
-  final popularMovies = <MovieModel>[].obs;
-  final topRatedMovies = <MovieModel>[].obs;
+  late final _allPopular = PagedMovies(_moviesService.getPopularMovies);
+  late final _allTopRated = PagedMovies(_moviesService.getTopRated);
 
-  var _popularMoviesOriginal = <MovieModel>[];
-  var _topRatedMoviesOriginal = <MovieModel>[];
+  /// Listas na tela: as completas ou as do gênero selecionado.
+  late final popularMovies = _allPopular.obs;
+  late final topRatedMovies = _allTopRated.obs;
+
+  /// A carga inicial falhou: a tela oferece tentar de novo.
+  final loadFailed = false.obs;
+
+  /// Nulo quando não há busca ativa.
+  final searchResults = Rxn<PagedMovies>();
+  final _searchText = ''.obs;
+
+  var _favoriteIds = <int>{};
 
   final genreSelected = Rxn<GenreModel>();
 
@@ -33,92 +60,125 @@ class MoviesController extends GetxController with MessagesMixin {
   void onInit() {
     super.onInit();
     messageListener(_message);
+    debounce(_searchText, _search, time: const Duration(milliseconds: 500));
   }
 
   @override
-  void onReady() async {
+  void onReady() {
     super.onReady();
+    loadMovies();
+  }
+
+  Future<void> loadMovies() async {
+    loadFailed.value = false;
     try {
       final genresData = await _genresServices.getGenres();
       genres.assignAll(genresData);
 
-      await getMovies();
+      _favoriteIds = await _getFavoriteIds();
+      await _loadNextPage(_allPopular);
+      await _loadNextPage(_allTopRated);
     } catch (e, s) {
-      print(e);
-      print(s);
-      _message(
-        MessageModel.error(
-            title: 'Erro: $e ', message: 'Erro ao Carregar Dados da pagina'),
-      );
+      loadFailed.value = true;
+      _showError(e, s);
     }
   }
 
-  Future<void> getMovies() async {
-    var popularMoviesData = await _moviesService.getPopularMovies();
-    var topRatedMoviesData = await _moviesService.getTopRated();
-    final favorites = await getFavorities();
-
-    popularMoviesData = popularMoviesData.map((m) {
-      if (favorites.containsKey(m.id)) {
-        return m.copyWith(favorite: true);
-      } else {
-        return m.copyWith(favorite: false);
-      }
-    }).toList();
-
-    topRatedMoviesData = topRatedMoviesData.map((m) {
-      if (favorites.containsKey(m.id)) {
-        return m.copyWith(favorite: true);
-      } else {
-        return m.copyWith(favorite: false);
-      }
-    }).toList();
-
-    popularMovies.assignAll(popularMoviesData);
-    _popularMoviesOriginal = popularMoviesData;
-    topRatedMovies.assignAll(topRatedMoviesData);
-    _topRatedMoviesOriginal = topRatedMoviesData;
+  void _showError(Object e, StackTrace s) {
+    print(e);
+    print(s);
+    _message(
+      MessageModel.error(
+          title: 'Não foi possível carregar os filmes',
+          message: 'Verifique sua conexão e tente de novo.'),
+    );
   }
 
-  void filterByName(String title) {
-    if (title.isNotEmpty) {
-      var newPopularMovies = _popularMoviesOriginal.where((movie) {
-        return movie.title.toLowerCase().contains(title.toLowerCase());
-      });
-      var newTopRatedMovies = _topRatedMoviesOriginal.where((movie) {
-        return movie.title.toLowerCase().contains(title.toLowerCase());
-      });
-      popularMovies.assignAll(newPopularMovies);
-      topRatedMovies.assignAll(newTopRatedMovies);
-    } else {
-      popularMovies.assignAll(_popularMoviesOriginal);
-      topRatedMovies.assignAll(_topRatedMoviesOriginal);
+  Future<void> loadMore(PagedMovies movies) async {
+    try {
+      await _loadNextPage(movies);
+    } catch (e, s) {
+      _showError(e, s);
     }
   }
 
-  void filterMoviesByGenre(GenreModel? genreModel) {
-    if (genreModel?.id == genreSelected.value?.id) {
-      genreModel = null;
+  Future<void> _loadNextPage(PagedMovies movies) async {
+    if (movies.loading || movies.finished) return;
+    movies.loading = true;
+    try {
+      final newMovies = await movies.fetch(movies.page + 1);
+      movies.page++;
+      movies.finished = newMovies.isEmpty;
+      // O TMDB pode repetir um filme em páginas seguidas.
+      final ids = movies.all.map((m) => m.id).toSet();
+      movies.all.addAll(newMovies
+          .where((m) => ids.add(m.id))
+          .map((m) => m.copyWith(favorite: _favoriteIds.contains(m.id))));
+    } finally {
+      movies.loading = false;
+    }
+    _applyGenre(movies);
+  }
+
+  void search(String title) => _searchText.value = title.trim();
+
+  Future<void> _search(String title) async {
+    if (title.isEmpty) {
+      searchResults.value = null;
+      return;
+    }
+    final results =
+        PagedMovies((page) => _moviesService.searchMovies(title, page),
+            filterByGenre: true);
+    await loadMore(results);
+    // Ignora a resposta se o texto mudou enquanto ela chegava.
+    if (title == _searchText.value) searchResults.value = results;
+  }
+
+  void _applyGenre(PagedMovies movies) {
+    final genre = genreSelected.value;
+    movies.visible.assignAll(genre == null || !movies.filterByGenre
+        ? movies.all
+        : movies.all.where((m) => m.genres.contains(genre.id)));
+  }
+
+  Set<PagedMovies> get _lists => {
+        _allPopular,
+        _allTopRated,
+        popularMovies.value,
+        topRatedMovies.value,
+        if (searchResults.value != null) searchResults.value!,
+      };
+
+  Future<void> filterMoviesByGenre(GenreModel genreModel) async {
+    if (genreModel.id == genreSelected.value?.id) {
+      _clearGenre();
+      return;
     }
     genreSelected.value = genreModel;
+    _lists.forEach(_applyGenre);
 
-    if (genreModel != null) {
-      var newPopularMovies = _popularMoviesOriginal.where((movie) {
-        return movie.genres.contains(genreModel?.id);
-      });
-      var newTopRatedMovies = _topRatedMoviesOriginal.where((movie) {
-        return movie.genres.contains(genreModel?.id);
-      });
-      popularMovies.assignAll(newPopularMovies);
-      topRatedMovies.assignAll(newTopRatedMovies);
-      popularMovies.refresh();
-      topRatedMovies.refresh();
-    } else {
-      popularMovies.assignAll(_popularMoviesOriginal);
-      topRatedMovies.assignAll(_topRatedMoviesOriginal);
-      popularMovies.refresh();
-      topRatedMovies.refresh();
+    final popular = PagedMovies((page) =>
+        _moviesService.getPopularMovies(page, genreId: genreModel.id));
+    final topRated = PagedMovies(
+        (page) => _moviesService.getTopRated(page, genreId: genreModel.id));
+    try {
+      await Future.wait([_loadNextPage(popular), _loadNextPage(topRated)]);
+      // Ignora a resposta se o gênero mudou enquanto ela chegava.
+      if (genreSelected.value?.id != genreModel.id) return;
+      popularMovies.value = popular;
+      topRatedMovies.value = topRated;
+    } catch (e, s) {
+      if (genreSelected.value?.id == genreModel.id) _clearGenre();
+      _showError(e, s);
     }
+  }
+
+  void _clearGenre() {
+    genreSelected.value = null;
+    popularMovies.value = _allPopular;
+    topRatedMovies.value = _allTopRated;
+    _lists.forEach(_applyGenre);
   }
 
   Future<void> favoriteMovie(MovieModel movieModel) async {
@@ -126,27 +186,23 @@ class MoviesController extends GetxController with MessagesMixin {
     if (user != null) {
       var newMovie = movieModel.copyWith(favorite: !movieModel.favorite);
       await _moviesService.addOrRemoveFavorite(user.uid, newMovie);
-      await getMovies();
+      newMovie.favorite
+          ? _favoriteIds.add(newMovie.id)
+          : _favoriteIds.remove(newMovie.id);
+      for (final movies in _lists) {
+        movies.all = movies.all
+            .map((m) =>
+                m.id == newMovie.id ? m.copyWith(favorite: newMovie.favorite) : m)
+            .toList();
+        _applyGenre(movies);
+      }
     }
   }
 
-  Future<Map<int, MovieModel>> getFavorities() async {
+  Future<Set<int>> _getFavoriteIds() async {
     var user = _authService.user;
-    if (user != null) {
-      final favorites = await _moviesService.getFavoritiesMovies(user.uid);
-      return <int, MovieModel>{for (var fav in favorites) fav.id: fav};
-    }
-    return {};
-  }
-
-  Future<Map<int, MovieModel>> getFavorites() async {
-    var user = _authService.user;
-    if (user != null) {
-      final favorites = await _moviesService.getFavoritiesMovies(user.uid);
-      return <int, MovieModel>{
-        for (var fav in favorites) fav.id: fav,
-      };
-    }
-    return {};
+    if (user == null) return {};
+    final favorites = await _moviesService.getFavoritiesMovies(user.uid);
+    return favorites.map((m) => m.id).toSet();
   }
 }
