@@ -136,13 +136,11 @@ void main() {
         home: Scaffold(body: MoviesGrup(title: 'Filmes', movies: movies))));
     final loading = controller.loadMore(movies);
     await tester.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.text('Nenhum filme encontrado'), findsNothing);
 
     response.complete([]);
     await loading;
     await tester.pump();
-    expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text('Nenhum filme encontrado'), findsOneWidget);
   });
 

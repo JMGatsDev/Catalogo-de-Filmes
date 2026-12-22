@@ -15,15 +15,43 @@ class FilmesAllUiConfig {
     ),
   );
 
-  static ThemeData get theme => ThemeData(
-        scaffoldBackgroundColor: Colors.white,
-        appBarTheme: const AppBarTheme(
-          color: Colors.white,
-          iconTheme: IconThemeData(color: Colors.black),
-          titleTextStyle: TextStyle(
-              color: Color(0xff222222),
-              fontSize: 18,
-              fontWeight: FontWeight.w500),
+  static const _orange = Color(0xffffa400);
+  static const _background = Color(0xff0f0f12);
+
+  static ThemeData get theme {
+    final colors = ColorScheme.fromSeed(
+      seedColor: _orange,
+      brightness: Brightness.dark,
+    ).copyWith(
+      primary: _orange,
+      onPrimary: Colors.black,
+      surface: _background,
+      surfaceContainer: const Color(0xff17171b),
+      surfaceContainerHigh: const Color(0xff212126),
+    );
+    return ThemeData(
+      colorScheme: colors,
+      scaffoldBackgroundColor: _background,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: _background,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: TextStyle(
+            color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: colors.surfaceContainerHigh,
+        side: BorderSide.none,
+        shape: const StadiumBorder(),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: colors.surfaceContainerHigh,
+        contentPadding: EdgeInsets.zero,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide.none,
         ),
-      );
+      ),
+    );
+  }
 }

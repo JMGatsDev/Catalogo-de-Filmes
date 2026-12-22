@@ -10,48 +10,60 @@ class MoviesGrup extends GetView<MoviesController> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            height: Get.height * 0.02,
-          ),
-          Text(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
+          child: Text(
             title,
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
-          SizedBox(
-            height: Get.height * 0.315,
-            child: Obx(() {
-              final visible = movies.visible;
-              if (visible.isNotEmpty) {
-                return ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    shrinkWrap: true,
-                    itemCount: visible.length,
-                    itemBuilder: (context, index) {
-                      if (index == visible.length - 1) {
-                        controller.loadMore(movies);
-                      }
-                      var movie = visible[index];
-                      return MovieCard(
-                          movie: movie,
-                          favoriteCallBack: () =>
-                              controller.favoriteMovie(movie));
-                    });
-              } else if (movies.page == 0) {
-                return const Center(child: CircularProgressIndicator());
-              } else {
-                return Container(
-                  alignment: Alignment.center,
-                  child: Text('Nenhum filme encontrado'),
+        ),
+        SizedBox(
+          height: 240,
+          child: Obx(() {
+            final visible = movies.visible;
+            final loading = movies.page == 0;
+            if (visible.isEmpty && !loading) {
+              return const Center(child: Text('Nenhum filme encontrado'));
+            }
+            return ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: loading ? 4 : visible.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              itemBuilder: (context, index) {
+                if (loading) return const _LoadingCard();
+                if (index == visible.length - 1) controller.loadMore(movies);
+                final movie = visible[index];
+                return SizedBox(
+                  width: 130,
+                  child: MovieCard(
+                    movie: movie,
+                    favoriteCallBack: () => controller.favoriteMovie(movie),
+                  ),
                 );
-              }
-            }),
-          ), //shrinkWrap Recalcula o tamanho do list
-        ],
+              },
+            );
+          }),
+        ),
+      ],
+    );
+  }
+}
+
+class _LoadingCard extends StatelessWidget {
+  const _LoadingCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 130,
+      margin: const EdgeInsets.only(bottom: 44),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(12),
       ),
     );
   }
