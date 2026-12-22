@@ -6,7 +6,7 @@ import 'package:get/get.dart';
 class SplashPage extends StatefulWidget {
   SplashPage({super.key});
 
-  var controller = Get.put(SplashController());
+  final controller = Get.put(SplashController());
 
   @override
   State<SplashPage> createState() => _SplashPageState();
