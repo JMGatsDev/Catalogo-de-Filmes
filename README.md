@@ -1,22 +1,26 @@
 # 🎬 Catálogo de Filmes
 
-App Flutter para descobrir filmes: busca, filtro por gênero, detalhes completos de cada título e lista de favoritos sincronizada na nuvem.
+App Flutter para descobrir filmes: busca em todo o catálogo do TMDB, trailer, onde assistir no Brasil e favoritos sincronizados na nuvem.
 Os dados vêm da API do [The Movie Database (TMDB)](https://www.themoviedb.org/).
 
-<!-- Prints: adicionar imagens em docs/prints/ e descomentar
 <p align="center">
-  <img src="docs/prints/home.png" width="230">
-  <img src="docs/prints/detalhe.png" width="230">
-  <img src="docs/prints/favoritos.png" width="230">
+  <img src="docs/prints/login.png" width="230" alt="Tela de login">
+  <img src="docs/prints/home.png" width="230" alt="Tela inicial com filmes em destaque">
+  <img src="docs/prints/busca.png" width="230" alt="Resultados da busca em grade">
+  <img src="docs/prints/detalhe.png" width="230" alt="Detalhes do filme com trailer">
+  <img src="docs/prints/onde-assistir.png" width="230" alt="Onde assistir e elenco">
+  <img src="docs/prints/favoritos.png" width="230" alt="Filmes favoritos">
 </p>
--->
 
 ## ✨ Funcionalidades
 - **Login com Google** (Firebase Authentication)
-- **Listas de filmes** populares e mais bem avaliados
-- **Busca** por nome e **filtro por gênero**
-- **Detalhes do filme:** sinopse, nota em estrelas, elenco principal e produtoras
-- **Favoritos** salvos no Cloud Firestore, por usuário
+- **Início** com filmes em destaque, mais populares e mais bem avaliados, que carregam mais títulos ao rolar
+- **Busca** por nome em todo o TMDB
+- **Filtro por gênero** no catálogo inteiro
+- **Detalhes do filme:** sinopse, nota, duração, elenco e **trailer** no YouTube
+- **Onde assistir:** streamings disponíveis no Brasil
+- **Favoritos** no Cloud Firestore, visíveis só para o próprio usuário
+- **Sem internet?** O app avisa e oferece tentar de novo
 
 ## 🛠️ Tecnologias
 | Área | Pacotes |
@@ -30,7 +34,7 @@ Organização em camadas com **GetX** (módulos + bindings):
 
 ```
 lib/
-├── application/   # bindings globais, auth, models, rest client, tema e mixins de UI
+├── application/   # bindings globais, auth, models, rest client, tema e widgets de UI
 ├── modules/       # telas: splash, login, home, movies, movie_detail, favorites
 ├── services/      # regras de negócio (interfaces + implementações)
 └── repository/    # acesso a dados: TMDB (GetConnect) e Firestore
@@ -46,7 +50,19 @@ Pré-requisitos: Flutter (Dart ≥ 3.3), uma conta no Firebase e uma chave da AP
    ```bash
    flutterfire configure
    ```
-2. No Firebase, ative o **login com Google** (Authentication) e o **Cloud Firestore**.
+2. No Firebase, ative o **login com Google** (Authentication) e o **Cloud Firestore**, com estas regras:
+   ```
+   rules_version = '2';
+
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /favorities/{userId}/movies/{doc} {
+         allow read, write: if request.auth != null && request.auth.uid == userId;
+       }
+     }
+   }
+   ```
+   No Android, cadastre também o SHA-1 da sua chave de debug no app do Firebase.
 3. No **Remote Config**, crie o parâmetro `api_token` com a sua chave do TMDB.
 4. Rode o app:
    ```bash
@@ -54,8 +70,18 @@ Pré-requisitos: Flutter (Dart ≥ 3.3), uma conta no Firebase e uma chave da AP
    flutter run
    ```
 
+## 🧪 Testes
+Cobrem login, paginação, busca, detalhes, favoritos e o layout em tela pequena com letra grande:
+```bash
+flutter test test/login_controller_test.dart test/movies_controller_test.dart test/movie_detail_test.dart test/acabamentos_test.dart test/layout_test.dart
+```
+
 ## 📚 O que aprendi
 Aprofundei o uso do **GetX** para estado, rotas e ciclo de vida, a integração com **Firebase** (Auth, Firestore e Remote Config) e o consumo de uma API REST real, mantendo a chave fora do código.
+
+## 🙏 Créditos
+Dados e imagens dos filmes: [TMDB](https://www.themoviedb.org/). Onde assistir: [JustWatch](https://www.justwatch.com/).
+This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ---
 Desenvolvido por **João Marcos Gatis**. [Portfólio](https://jmgatsdev.github.io) · [LinkedIn](https://www.linkedin.com/in/joaomarcosgatis/)
