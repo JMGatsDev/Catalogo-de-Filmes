@@ -1,5 +1,7 @@
 # 🎬 Catálogo de Filmes
 
+[![CI](https://github.com/JMGatsDev/Catalogo-de-Filmes/actions/workflows/ci.yml/badge.svg)](https://github.com/JMGatsDev/Catalogo-de-Filmes/actions/workflows/ci.yml)
+
 App Flutter para descobrir filmes: busca em todo o catálogo do TMDB, trailer, onde assistir no Brasil e favoritos sincronizados na nuvem.
 Os dados vêm da API do [The Movie Database (TMDB)](https://www.themoviedb.org/).
 
@@ -71,9 +73,9 @@ Pré-requisitos: Flutter (Dart ≥ 3.3), uma conta no Firebase e uma chave da AP
    ```
 
 ## 🧪 Testes
-Cobrem login, paginação, busca, detalhes, favoritos e o layout em tela pequena com letra grande:
+Cobrem login, paginação, busca, detalhes, favoritos e o layout em tela pequena com letra grande. O CI roda a análise e os testes a cada PR:
 ```bash
-flutter test test/login_controller_test.dart test/movies_controller_test.dart test/movie_detail_test.dart test/acabamentos_test.dart test/layout_test.dart
+flutter test
 ```
 
 ## 📚 O que aprendi
