@@ -1,4 +1,5 @@
 import 'package:app_filmes/services/login/login_service.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class HomeController extends GetxController {
@@ -16,13 +17,25 @@ class HomeController extends GetxController {
   //encapsulando
   int get pageIndex => _pageIndex.value;
 
-  void goToPage(int page) {
-    _pageIndex(page);
+  Future<void> goToPage(int page) async {
     if (page == INDEX_PAGE_EXIT) {
-      _loginService.logout();
+      final exit = await Get.dialog<bool>(AlertDialog(
+        title: const Text('Sair da conta?'),
+        content: const Text('Você vai precisar entrar com o Google de novo.'),
+        actions: [
+          TextButton(
+              onPressed: () => Get.back(result: false),
+              child: const Text('Cancelar')),
+          TextButton(
+              onPressed: () => Get.back(result: true),
+              child: const Text('Sair')),
+        ],
+      ));
+      if (exit == true) await _loginService.logout();
     } else {
-      Get.offNamed(_pages[page], id: NAVIGATOR_KEY);//navegando entre as paginas
-
+      _pageIndex(page);
+      Get.offNamed(_pages[page],
+          id: NAVIGATOR_KEY); //navegando entre as paginas
     }
   }
 }
