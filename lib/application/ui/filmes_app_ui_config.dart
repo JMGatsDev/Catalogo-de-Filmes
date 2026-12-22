@@ -6,6 +6,15 @@ class FilmesAllUiConfig {
 
   static String get title => 'Catálogo de Filmes';
 
+  /// Fundo da abertura e do login: preto com um brilho laranja do logo.
+  static const background = BoxDecoration(
+    gradient: RadialGradient(
+      center: Alignment(0, -0.6),
+      radius: 1.2,
+      colors: [Color(0xff4a2a00), Colors.black],
+    ),
+  );
+
   static ThemeData get theme => ThemeData(
         scaffoldBackgroundColor: Colors.white,
         appBarTheme: const AppBarTheme(
