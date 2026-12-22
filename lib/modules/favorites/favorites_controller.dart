@@ -8,6 +8,8 @@ class FavoritesController extends GetxController {
   final AuthService _authService;
 
   var movies = <MovieModel>[].obs;
+  final loading = true.obs;
+  final loadFailed = false.obs;
 
   FavoritesController(
       {required MoviesService moviesService, required AuthService authService})
@@ -15,26 +17,31 @@ class FavoritesController extends GetxController {
         _authService = authService;
 
   @override
-  void onReady() async{
+  void onReady() async {
     super.onReady();
-  getFavorites();
+    getFavorites();
   }
 
-  Future<void>getFavorites ()async {
+  Future<void> getFavorites() async {
     var user = _authService.user;
-    if (user != null) {
+    if (user == null) return;
+    loadFailed.value = false;
+    try {
       var favorites = await _moviesService.getFavoritiesMovies(user.uid);
       movies.assignAll(favorites);
+    } catch (e) {
+      loadFailed.value = true;
+    } finally {
+      loading.value = false;
     }
   }
 
-  Future<void> removeFavorite(MovieModel movieModel)async{
-var user = _authService.user;
+  Future<void> removeFavorite(MovieModel movieModel) async {
+    var user = _authService.user;
     if (user != null) {
-     await _moviesService.addOrRemoveFavorite(user.uid,movieModel.copyWith(favorite: false));
-    movies.remove(movieModel);
+      await _moviesService.addOrRemoveFavorite(
+          user.uid, movieModel.copyWith(favorite: false));
+      movies.remove(movieModel);
     }
-
-
   }
 }
