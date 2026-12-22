@@ -26,14 +26,14 @@ class LoginController extends GetxController with LoaderMixin, MessagesMixin {
       loading(false);
       message(
         MessageModel.info(
-            title: 'Sucesso', message: 'Login Realizado com sucesso'),
+            title: 'Tudo certo', message: 'Você entrou na sua conta.'),
       );
     } catch (e,s){
       print(s);
       loading(false);
       message(
         MessageModel.error(
-            title: 'Login Error', message: 'Error ao realizar o Login'),
+            title: 'Não foi possível entrar', message: 'Tente de novo.'),
       );
     }
   }

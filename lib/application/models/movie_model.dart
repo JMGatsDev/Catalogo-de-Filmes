@@ -6,6 +6,8 @@ class MovieModel {
   final String title;
   final String releaseDate;
   final String posterPath;
+  final String backdropPath;
+  final double stars;
   final List<int> genres;
   final bool favorite;
     MovieModel({
@@ -13,6 +15,8 @@ class MovieModel {
     required this.title,
     required this.releaseDate,
     required this.posterPath,
+    required this.backdropPath,
+    required this.stars,
     required this.genres,
     required this.favorite
   });
@@ -24,6 +28,8 @@ class MovieModel {
       'title': title,
       'release_date': releaseDate,
       'poster_path': posterPath,
+      'backdrop_path': backdropPath,
+      'vote_average': stars,
       'genres_ids': genres,
       'favorite': favorite,
     };
@@ -35,6 +41,8 @@ class MovieModel {
       title: map['title'] ?? '',
       releaseDate: map['release_date'] ?? '',
       posterPath: map['poster_path'] ?? '',
+      backdropPath: map['backdrop_path'] ?? '',
+      stars: map['vote_average']?.toDouble() ?? 0.0,
       genres: List<int>.from(map['genre_ids'] ?? const []),
       favorite: map['favorite'] ?? false,
     );
@@ -56,6 +64,8 @@ class MovieModel {
       title: title ?? this.title,
       releaseDate: releaseDate ?? this.releaseDate,
       posterPath: posterPath ?? this.posterPath,
+      backdropPath: backdropPath,
+      stars: stars,
       genres: genres ?? this.genres,
       favorite: favorite ?? this.favorite
     );

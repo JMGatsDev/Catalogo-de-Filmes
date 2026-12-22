@@ -10,7 +10,10 @@ class LoginRepositoryImpl implements LoginRepository{
     if (googleAuth != null) {
       final credential = GoogleAuthProvider.credential(
           accessToken: googleAuth.accessToken, idToken: googleAuth.idToken);
-      return FirebaseAuth.instance.signInWithCredential(credential);
+      // Sem resposta do Firebase, a tela de login ficaria presa carregando.
+      return FirebaseAuth.instance
+          .signInWithCredential(credential)
+          .timeout(const Duration(seconds: 30));
     } else {
       throw Exception('Erros ao realizar login com o google');
     }

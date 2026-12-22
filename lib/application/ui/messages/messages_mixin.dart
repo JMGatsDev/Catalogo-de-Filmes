@@ -6,7 +6,7 @@ mixin MessagesMixin on GetxController {
     ever<MessageModel?>(message, (model) {
       if (model != null) {
         Get.snackbar(model.title, model.message,
-            backgroundColor: model.type.color());
+            colorText: Colors.white, backgroundColor: model.type.color());
       }
     });
   }
@@ -42,7 +42,7 @@ extension MessageTypeExtension on MessageType {
       case MessageType.error:
         return Colors.red[600] ?? Colors.red;
       case MessageType.info:
-        return Colors.green[400] ?? Colors.green;
+        return Colors.green[700] ?? Colors.green;
     }
   }
 }

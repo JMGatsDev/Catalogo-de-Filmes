@@ -8,6 +8,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'firebase_options.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 void main() async {
@@ -28,6 +29,11 @@ class MyApp extends StatelessWidget {
     return GetMaterialApp(
       title: FilmesAllUiConfig.title,
       theme: FilmesAllUiConfig.theme,
+      // Ícones claros na barra de status, também nas telas sem AppBar.
+      builder: (_, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: child!,
+      ),
       initialBinding: ApplicationBindigs(),
       getPages: [
         ...SplashModule().routers,

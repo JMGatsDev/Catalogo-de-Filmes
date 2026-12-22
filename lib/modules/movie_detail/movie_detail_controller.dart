@@ -1,7 +1,6 @@
 import 'package:app_filmes/application/auth/auth_service.dart';
 import 'package:app_filmes/application/models/movie_detail_model.dart';
 import 'package:app_filmes/application/models/movie_model.dart';
-import 'package:app_filmes/application/ui/loader/loader_mixin.dart';
 import 'package:app_filmes/application/ui/messages/messages_mixin.dart';
 import 'package:app_filmes/modules/favorites/favorites_controller.dart';
 import 'package:app_filmes/modules/movies/movies_controller.dart';
@@ -10,14 +9,13 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class MovieDetailController extends GetxController
-    with LoaderMixin, MessagesMixin {
+class MovieDetailController extends GetxController with MessagesMixin {
   final MoviesService _moviesService;
   final AuthService _authService;
 
   /// Filme do cartão tocado, com o favorito atualizado.
   final Rx<MovieModel> selectedMovie;
-  var loading = false.obs;
+  final loadFailed = false.obs;
   var message = Rxn<MessageModel>();
   var movie = Rxn<MovieDetailModel>();
 
@@ -32,25 +30,23 @@ class MovieDetailController extends GetxController
   @override
   void onInit() {
     super.onInit();
-    loaderListener(loading);
     messageListener(message);
   }
 
   @override
-  void onReady() async{
+  void onReady() {
     super.onReady();
-    try {
-  loading(true);
-  final moviedetailData = await _moviesService.getDetail(selectedMovie.value.id); 
-  movie.value = moviedetailData;
-  loading(false);
-} on Exception catch (e,s) {
-print(e);
-print(s);
-loading(false);
-message(MessageModel.error(title: 'Error', message: 'Erro ao buscar detalhe do filme'));
-}
+    loadDetail();
+  }
 
+  Future<void> loadDetail() async {
+    loadFailed.value = false;
+    try {
+      movie.value = await _moviesService.getDetail(selectedMovie.value.id);
+    } catch (e, s) {
+      debugPrint('$e\n$s');
+      loadFailed.value = true;
+    }
   }
 
   Future<void> toggleFavorite() async {

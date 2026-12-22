@@ -1,42 +1,68 @@
+import 'package:app_filmes/modules/home/home_controller.dart';
 import 'package:app_filmes/modules/movies/movies_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class MoviesHeader extends GetView<MoviesController> {
-   const MoviesHeader({super.key});
+class MoviesHeader extends StatefulWidget {
+  const MoviesHeader({super.key});
+
+  @override
+  State<MoviesHeader> createState() => _MoviesHeaderState();
+}
+
+class _MoviesHeaderState extends State<MoviesHeader> {
+  final _text = TextEditingController();
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: Get.width,
-      height: Get.height * 0.25,
-      child: Stack(
-        alignment: Alignment.bottomCenter,
+    final search = Get.find<MoviesController>().search;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      child: Column(
         children: [
-          SizedBox(
-            width: Get.width,
-            child: Image.asset(
-              'assets/images/header.png',
-              fit: BoxFit.cover,
-            ),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'O que vamos assistir?',
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Sair da conta',
+                icon: const Icon(Icons.logout),
+                onPressed: () => Get.find<HomeController>()
+                    .goToPage(HomeController.INDEX_PAGE_EXIT),
+              ),
+            ],
           ),
-          Container(
-            width: Get.width * 0.9,
-            padding: const EdgeInsets.only(bottom: 20),
-            child: TextField(
-              cursorColor: Colors.blue,
+          const SizedBox(height: 8),
+          ValueListenableBuilder(
+            valueListenable: _text,
+            builder: (_, value, __) => TextField(
+              controller: _text,
+              textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  fillColor: Colors.white,
-                  filled: true,
-                  labelText: 'Procurar Filmes',
-                  labelStyle: const TextStyle(fontSize: 15, color: Colors.grey),
-                  prefixIcon: const Icon(Icons.search),
-                  contentPadding: EdgeInsets.zero,
-                  floatingLabelBehavior: FloatingLabelBehavior.never),
-              onChanged: (value) => controller.search(value),
+                hintText: 'Procurar filmes',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: value.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Limpar busca',
+                        icon: const Icon(Icons.close),
+                        onPressed: () {
+                          _text.clear();
+                          search('');
+                        },
+                      ),
+              ),
+              onChanged: search,
             ),
           ),
         ],

@@ -7,6 +7,10 @@ import 'package:app_filmes/application/models/watch_provider_model.dart';
 class MovieDetailModel {
   final String title;
   final double stars;
+  final String backdropPath;
+
+  /// Duração em minutos; 0 quando o TMDB não informa.
+  final int runtime;
   final List<GenreModel> genres;
   final List<String> urlImages;
   final DateTime? releaseDate;
@@ -21,6 +25,8 @@ class MovieDetailModel {
   MovieDetailModel({
     required this.title,
     required this.stars,
+    required this.backdropPath,
+    required this.runtime,
     required this.genres,
     required this.urlImages,
     required this.releaseDate,
@@ -36,6 +42,8 @@ class MovieDetailModel {
     return {
       'title': title,
       'vote_average': stars,
+      'backdrop_path': backdropPath,
+      'runtime': runtime,
       'genres': genres.map((x) => x.toMap()).toList(),
       'urlImages': urlImages,
       'release_date': releaseDate?.millisecondsSinceEpoch,
@@ -58,6 +66,8 @@ class MovieDetailModel {
     return MovieDetailModel(
       title: map['title'] ?? '',
       stars: map['vote_average']?.toDouble() ?? 0.0,
+      backdropPath: map['backdrop_path'] ?? '',
+      runtime: map['runtime'] ?? 0,
       genres: List<GenreModel>.from(
           map['genres']?.map((x) => GenreModel.fromMap(x)) ?? const []),
       urlImages: urlImages,
